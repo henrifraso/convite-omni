@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS¹ — Convite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Big+Shoulders+Display:wght@900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --surface: #101010;
+      --surface2: #1a1a1a;
+      --border: rgba(255,255,255,0.07);
+      --border-light: rgba(255,255,255,0.14);
+      --text: #e8e8e8;
+      --muted: #555555;
+      --dim: #2a2a2a;
+      --white: #ffffff;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+    }
+
+    /* ── TELA INICIAL ── */
+    .ambient-glow {
+      position: fixed;
+      width: 900px; height: 900px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.032) 0%, transparent 62%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none; z-index: 0;
+      animation: ambient-breathe 8s ease-in-out infinite;
+    }
+
+    .scene {
+      position: fixed; inset: 0; z-index: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    .invite-wrapper {
+      display: flex; flex-direction: column;
+      align-items: center;
+      transition: opacity 0.38s ease, transform 0.38s ease, filter 0.38s ease;
+    }
+    .invite-wrapper.hidden {
+      opacity: 0;
+      transform: scale(0.93) translateY(6px);
+      filter: blur(5px);
+      pointer-events: none;
+    }
+
+    /* Grupo superior — eyebrow + logo + tagline */
+    .hero-top {
+      display: flex; flex-direction: column;
+      align-items: center; gap: clamp(8px, 1.4vh, 14px);
+      margin-bottom: clamp(8px, 1.4vh, 16px);
+    }
+
+    .eyebrow {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 9px; font-weight: 600;
+      letter-spacing: 0.32em; color: var(--muted);
+      text-transform: uppercase;
+      animation: fadeUp 0.7s ease-out 0.25s both;
+    }
+    .eyebrow-bar {
+      display: block; width: 28px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--dim));
+      flex-shrink: 0;
+    }
+    .eyebrow-bar:last-child {
+      background: linear-gradient(90deg, var(--dim), transparent);
+    }
+
+    .os1-logo {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-weight: 900;
+      font-size: clamp(80px, 14vw, 150px);
+      letter-spacing: -0.04em; line-height: 0.85;
+      background: linear-gradient(180deg, #ffffff 0%, #888888 55%, #333333 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeUp 0.7s ease-out 0.05s both, logo-breathe 9s ease-in-out 2s infinite;
+      user-select: none;
+    }
+
+    .hero-tagline {
+      font-size: 10px; font-weight: 400;
+      letter-spacing: 0.22em; color: #3a3a3a;
+      text-transform: uppercase;
+      animation: fadeUp 0.7s ease-out 0.38s both;
+    }
+
+    /* Separador vertical */
+    .hero-sep {
+      width: 1px; height: clamp(12px, 1.8vh, 20px);
+      background: linear-gradient(180deg, var(--dim) 0%, transparent 100%);
+      margin-bottom: clamp(8px, 1.2vh, 14px);
+      animation: fadeIn 1s ease-out 0.5s both;
+    }
+
+    /* Grupo inferior — botão + hints */
+    .hero-bottom {
+      display: flex; flex-direction: column;
+      align-items: center; gap: clamp(8px, 1.4vh, 14px);
+    }
+
+    /* Botão — liquid glass */
+    .invite-btn {
+      position: relative;
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 36px;
+      background: rgba(255,255,255,0.045);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 999px;
+      color: #c8c8c8;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.22s ease;
+      animation: fadeUp 0.7s ease-out 0.55s both;
+      overflow: hidden;
+    }
+    /* Highlight de topo (reflexo glass) */
+    .invite-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 15%; right: 15%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      pointer-events: none;
+    }
+    /* Sweep shimmer */
+    .invite-btn::after {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.055), transparent);
+      transform: skewX(-22deg);
+      animation: shimmer 4.5s ease-in-out 2.5s infinite;
+    }
+    .invite-btn:hover {
+      background: rgba(255,255,255,0.075);
+      border-color: rgba(255,255,255,0.2);
+      box-shadow: 0 0 52px rgba(255,255,255,0.07), 0 8px 28px rgba(0,0,0,0.35);
+      transform: translateY(-2px);
+      color: #e8e8e8;
+    }
+    .invite-btn:active { transform: translateY(0); }
+
+    .btn-icon { width: 16px; height: 16px; flex-shrink: 0; stroke: #666; transition: stroke 0.3s ease; }
+    .invite-btn:hover .btn-icon { stroke: #999; }
+
+    .invite-hint {
+      font-size: 10px; color: #2e2e2e;
+      letter-spacing: 0.08em;
+      animation: fadeUp 0.7s ease-out 0.7s both;
+    }
+
+    /* ── CARD FULLSCREEN ── */
+    .card-wrapper {
+      position: fixed; inset: 0; z-index: 2;
+      pointer-events: none;
+    }
+    .card-wrapper.visible { pointer-events: all; }
+
+    .invite-card {
+      width: 100%; height: 100%;
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: 45fr 55fr;
+      clip-path: inset(48% 40% 48% 40% round 999px);
+      opacity: 0;
+      transition:
+        clip-path 0.6s cubic-bezier(0.4, 0, 0.1, 1),
+        opacity   0.12s ease;
+    }
+    .card-wrapper.visible .invite-card {
+      clip-path: inset(0% 0% 0% 0% round 0px);
+      opacity: 1;
+    }
+
+    /* Coluna esquerda */
+    .card-left {
+      padding: clamp(28px, 4vh, 64px) clamp(40px, 5vw, 80px);
+      display: flex; flex-direction: column; justify-content: center;
+      border-right: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+
+    .card-left::before { content: none; }
+
+    .card-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.22em; color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: clamp(14px, 2.2vh, 28px);
+      opacity: 0; transform: translateY(10px);
+      transition: opacity 0.4s ease 0.45s, transform 0.4s ease 0.45s;
+    }
+    .card-wrapper.visible .card-tag { opacity: 1; transform: none; }
+
+    .card-tag-dot {
+      width: 5px; height: 5px;
+      background: var(--white); border-radius: 50%;
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+
+    .card-title {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-weight: 900;
+      font-size: clamp(38px, 6vh, 80px);
+      letter-spacing: -0.03em; line-height: 0.95;
+      color: var(--white); margin-bottom: clamp(8px, 1.4vh, 16px);
+      opacity: 0; transform: translateY(14px);
+      transition: opacity 0.5s ease 0.55s, transform 0.5s ease 0.55s;
+    }
+    .card-wrapper.visible .card-title { opacity: 1; transform: none; }
+
+    .card-subtitle {
+      font-size: 13px; color: var(--muted);
+      font-weight: 400; letter-spacing: 0.03em;
+      margin-bottom: clamp(14px, 2.8vh, 36px);
+      opacity: 0;
+      transition: opacity 0.4s ease 0.65s;
+    }
+    .card-wrapper.visible .card-subtitle { opacity: 1; }
+
+    .card-intro {
+      font-size: clamp(12px, 1.5vh, 14px); line-height: 1.75;
+      color: #777; font-weight: 400;
+      max-width: 420px;
+      opacity: 0;
+      transition: opacity 0.4s ease 0.72s;
+    }
+    .card-intro p { margin-bottom: clamp(8px, 1.2vh, 14px); }
+    .card-intro p:last-child { margin-bottom: 0; }
+    .card-intro strong { color: #d0d0d0; font-weight: 600; }
+    .card-intro em { color: #999; font-style: normal; }
+    .card-wrapper.visible .card-intro { opacity: 1; }
+
+    /* Countdown na coluna esquerda */
+    .countdown-block {
+      margin-top: clamp(16px, 2.5vh, 36px);
+      padding: clamp(12px, 1.8vh, 20px) clamp(16px, 2vw, 24px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.02);
+      opacity: 0;
+      transition: opacity 0.4s ease 0.82s;
+    }
+    .card-wrapper.visible .countdown-block { opacity: 1; }
+
+    .countdown-label {
+      font-size: 9px; font-weight: 600;
+      letter-spacing: 0.28em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: clamp(8px, 1.4vh, 14px);
+    }
+
+    .countdown-digits {
+      display: flex; align-items: flex-end; gap: 0;
+    }
+
+    .countdown-unit {
+      display: flex; flex-direction: column; align-items: center;
+      flex: 1;
+    }
+
+    .countdown-num {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-weight: 900;
+      font-size: clamp(26px, 4vh, 48px);
+      letter-spacing: -0.02em; line-height: 1;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-sep {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-weight: 900; font-size: clamp(22px, 3.2vh, 36px);
+      color: var(--dim); line-height: 1;
+      padding-bottom: 4px; padding-inline: 3px;
+      flex-shrink: 0;
+    }
+
+    .countdown-unit-label {
+      font-size: 9px; font-weight: 500;
+      letter-spacing: 0.18em; color: var(--muted);
+      text-transform: uppercase; margin-top: 6px;
+    }
+
+    .countdown-bar-wrap {
+      margin-top: clamp(10px, 1.6vh, 16px);
+      height: 2px; background: var(--dim);
+      border-radius: 999px; overflow: hidden;
+    }
+    .countdown-bar-fill {
+      height: 100%; background: #444;
+      border-radius: 999px;
+      transition: width 1s linear;
+    }
+
+    /* Countdown mini — pill bordada */
+    .countdown-mini {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid var(--dim);
+      border-radius: 999px;
+      font-size: 10px; color: #3a3a3a;
+      letter-spacing: 0.07em;
+      animation: fadeUp 0.7s ease-out 0.85s both;
+    }
+    .countdown-mini-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: #3a3a3a;
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+    .countdown-mini-val { color: var(--muted); font-weight: 500; }
+
+    /* Estado expirado */
+    .expired-overlay {
+      position: absolute; inset: 0;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 5;
+    }
+    .expired-overlay.show { opacity: 1; pointer-events: all; }
+    .expired-title {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-weight: 900; font-size: 48px;
+      letter-spacing: -0.03em; color: var(--muted);
+    }
+    .expired-sub { font-size: 13px; color: var(--dim); letter-spacing: 0.05em; }
+
+    /* Coluna direita */
+    .card-right {
+      padding: clamp(28px, 4vh, 64px) clamp(40px, 5vw, 80px);
+      display: flex; flex-direction: column; justify-content: center;
+      gap: clamp(16px, 2.8vh, 36px);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(10px, 1.6vh, 20px);
+    }
+
+    .feature-item {
+      display: flex; flex-direction: column; gap: clamp(6px, 1vh, 10px);
+      padding: clamp(14px, 2.2vh, 22px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.2s ease;
+    }
+    .feature-item:hover { border-color: var(--border-light); }
+
+    .card-wrapper.visible .feature-item:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.5s; }
+    .card-wrapper.visible .feature-item:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.58s; }
+    .card-wrapper.visible .feature-item:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.66s; }
+    .card-wrapper.visible .feature-item:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.74s; }
+
+    .feature-icon {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg);
+    }
+    .feature-icon svg {
+      width: 14px; height: 14px;
+      stroke: var(--muted); fill: none;
+      stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .feature-label {
+      font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.2;
+    }
+    .feature-desc {
+      font-size: 11px; color: var(--muted); line-height: 1.55;
+    }
+
+    /* Footer direito */
+    .card-footer-right {
+      display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 14px);
+      opacity: 0;
+      transition: opacity 0.4s ease 0.82s;
+    }
+    .card-wrapper.visible .card-footer-right { opacity: 1; }
+
+    /* Estados do footer */
+    .footer-state {
+      display: flex; flex-direction: column;
+      gap: clamp(8px, 1.4vh, 14px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .footer-state.hidden {
+      opacity: 0; transform: translateY(6px);
+      pointer-events: none; position: absolute;
+    }
+
+    .access-btn {
+      width: 100%; padding: clamp(13px, 1.8vh, 17px);
+      background: var(--white); color: #080808;
+      border: none; border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .access-btn:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(0,0,0,0.5); }
+    .access-btn:active { transform: none; }
+
+    /* Email form */
+    .email-form {
+      display: flex; gap: 8px; align-items: stretch;
+    }
+    .email-input {
+      flex: 1;
+      padding: clamp(13px, 1.8vh, 17px) 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.22s ease, background 0.22s ease;
+      min-width: 0;
+    }
+    .email-input::placeholder { color: var(--muted); }
+    .email-input:focus {
+      border-color: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .email-submit {
+      flex-shrink: 0;
+      width: 50px;
+      background: var(--white); color: #080808;
+      border: none; border-radius: 12px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .email-submit svg { width: 16px; height: 16px; stroke: #080808; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .email-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+    .email-submit:active { transform: none; }
+
+    /* Confirmação */
+    .confirm-row {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: clamp(13px, 1.8vh, 17px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px; font-weight: 500; color: var(--text);
+    }
+    .confirm-row svg { width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .footer-note {
+      text-align: center; font-size: 10px;
+      color: var(--dim); letter-spacing: 0.04em;
+    }
+    .footer-note a {
+      color: var(--muted); text-decoration: none;
+      border-bottom: 1px solid var(--border); padding-bottom: 1px;
+      transition: color 0.2s;
+    }
+    .footer-note a:hover { color: var(--text); }
+
+    /* Botão fechar */
+    .close-btn {
+      position: fixed; top: 28px; right: 28px;
+      width: 38px; height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: rgba(16,16,16,0.8);
+      backdrop-filter: blur(8px);
+      color: var(--muted);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+    }
+    .close-btn.visible { opacity: 1; pointer-events: all; }
+    .close-btn:hover { border-color: var(--border-light); color: var(--white); transform: rotate(90deg); }
+    .close-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; }
+
+    /* Flash */
+    .flash {
+      position: fixed; inset: 0; z-index: 20;
+      background: rgba(255,255,255,0);
+      pointer-events: none;
+      transition: background 0.08s ease;
+    }
+    .flash.fire { background: rgba(255,255,255,0.04); }
+
+    /* Mobile — loader infinito */
+    .mobile-loader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .mobile-spinner {
+      width: 28px; height: 28px;
+      border: 1.5px solid var(--dim);
+      border-top-color: var(--muted);
+      border-radius: 50%;
+      animation: spin 1.1s linear infinite;
+    }
+    .mobile-loader-text {
+      font-size: 10px; color: var(--dim);
+      letter-spacing: 0.15em; text-transform: uppercase;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 900px) {
+      .hero-bottom { display: none; }
+      .mobile-loader { display: flex; }
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      100% { left: 200%; }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.35; transform: scale(0.65); }
+    }
+    @keyframes ambient-breathe {
+      0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(1); }
+      50%       { opacity: 1;    transform: translate(-50%, -50%) scale(1.14); }
+    }
+    @keyframes logo-breathe {
+      0%, 100% { filter: drop-shadow(0 0 30px rgba(255,255,255,0.04)); }
+      50%       { filter: drop-shadow(0 0 80px rgba(255,255,255,0.11)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flash" id="flash"></div>
+  <div class="ambient-glow"></div>
+
+  <!-- Tela inicial -->
+  <div class="scene">
+    <div class="invite-wrapper" id="inviteWrapper">
+
+      <!-- Grupo superior -->
+      <div class="hero-top">
+        <div class="eyebrow">
+          <span class="eyebrow-bar"></span>
+          Você recebeu um acesso
+          <span class="eyebrow-bar"></span>
+        </div>
+        <div class="os1-logo">OS1</div>
+        <div class="hero-tagline">Sistema Operacional 001</div>
+      </div>
+
+      <!-- Separador -->
+      <div class="hero-sep"></div>
+
+      <!-- Loader mobile -->
+      <div class="mobile-loader">
+        <div class="mobile-spinner"></div>
+        <div class="mobile-loader-text">abra no computador</div>
+        <div class="countdown-mini">
+          <span class="countdown-mini-dot"></span>
+          expira em <span class="countdown-mini-val" id="miniCountdownMobile">—</span>
+        </div>
+      </div>
+
+      <!-- Grupo inferior -->
+      <div class="hero-bottom">
+        <button class="invite-btn" id="openBtn" aria-label="Abrir convite">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="3"/>
+            <polyline points="2,7 12,14 22,7"/>
+          </svg>
+          ABRIR CONVITE
+        </button>
+        <div class="invite-hint">acesso individual · não transferível</div>
+        <div class="countdown-mini">
+          <span class="countdown-mini-dot"></span>
+          expira em <span class="countdown-mini-val" id="miniCountdown">—</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Estado expirado -->
+  <div class="expired-overlay" id="expiredOverlay">
+    <div class="expired-title">CONVITE EXPIRADO</div>
+    <div class="expired-sub">este acesso não é mais válido</div>
+  </div>
+
+  <!-- Card fullscreen -->
+  <div class="card-wrapper" id="cardWrapper">
+    <div class="invite-card">
+
+      <!-- Esquerda -->
+      <div class="card-left">
+        <div class="card-tag">
+          <span class="card-tag-dot"></span>
+          Convite Único · Acesso Restrito
+        </div>
+        <div class="card-title">Você foi<br>admitido.</div>
+        <div class="card-subtitle">OS¹ — Sistema Operacional para Negócios</div>
+
+        <div class="card-intro">
+          <p>
+            Você não está vendo mais um software.<br>
+            <strong>Você está sendo admitido em um sistema.</strong>
+          </p>
+          <p>
+            O <strong>OS¹</strong> é o primeiro do mundo criado para fazer o que até hoje
+            só existia em boardrooms de multinacionais: <em>enxergar o mercado antes que ele mude,
+            identificar oportunidades antes que os concorrentes as vejam,</em> e transformar
+            inteligência bruta em decisões que movem o negócio.
+          </p>
+          <p>
+            Donos de negócio sempre operaram às cegas — com dados de ontem, instintos de hoje
+            e esperança de amanhã. <strong>O OS¹ existe para encerrar essa era.</strong>
+          </p>
+          <p>
+            Este convite é seu. Não existe lista de espera. Não existe próxima turma.<br>
+            <strong>Existe apenas agora.</strong>
+          </p>
+        </div>
+
+        <div class="countdown-block">
+          <div class="countdown-label">Este convite expira em</div>
+          <div class="countdown-digits">
+            <div class="countdown-unit">
+              <div class="countdown-num" id="cdHours">00</div>
+              <div class="countdown-unit-label">hrs</div>
+            </div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-unit">
+              <div class="countdown-num" id="cdMinutes">00</div>
+              <div class="countdown-unit-label">min</div>
+            </div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-unit">
+              <div class="countdown-num" id="cdSeconds">00</div>
+              <div class="countdown-unit-label">seg</div>
+            </div>
+          </div>
+          <div class="countdown-bar-wrap">
+            <div class="countdown-bar-fill" id="cdBar" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direita -->
+      <div class="card-right">
+        <div class="feature-grid">
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+            </div>
+            <div class="feature-label">Inteligência de Mercado</div>
+            <div class="feature-desc">Dados em tempo real sobre concorrentes, tendências e oportunidades do seu setor.</div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="feature-label">Agente de Estratégia</div>
+            <div class="feature-desc">Um assistente que conhece seu negócio e sugere ações concretas toda semana.</div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="feature-label">Painel de Operação</div>
+            <div class="feature-desc">Visualize o mercado, mapeie fornecedores e monitore sua reputação.</div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="feature-label">Acesso Antecipado</div>
+            <div class="feature-desc">Você entra antes da abertura pública com vantagens exclusivas de fundador.</div>
+          </div>
+
+        </div>
+
+        <div class="card-footer-right" style="position:relative;">
+
+          <!-- Estado 1: Botão CTA -->
+          <div class="footer-state" id="stateBtn">
+            <button class="access-btn" id="accessBtn">SOLICITAR PERMISSÃO</button>
+            <div class="footer-note">
+              Ao enviar você concorda com os <a href="#">Termos de Uso</a> e a <a href="#">Política de Privacidade</a>
+            </div>
+          </div>
+
+          <!-- Estado 2: Campo de email -->
+          <div class="footer-state hidden" id="stateEmail">
+            <div class="email-form">
+              <input class="email-input" type="email" id="emailInput" placeholder="seu@email.com" autocomplete="email" />
+              <button class="email-submit" id="emailSubmit" aria-label="Enviar">
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+            <div class="footer-note">Você receberá o link de acesso direto no e-mail.</div>
+          </div>
+
+          <!-- Estado 3: Confirmação -->
+          <div class="footer-state hidden" id="stateConfirm">
+            <div class="confirm-row">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              Solicitação enviada
+            </div>
+            <div class="footer-note">Verifique seu e-mail em alguns minutos.</div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <button class="close-btn" id="closeBtn" aria-label="Fechar">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+
+  <script>
+    const openBtn        = document.getElementById('openBtn');
+    const closeBtn       = document.getElementById('closeBtn');
+    const inviteWrapper  = document.getElementById('inviteWrapper');
+    const cardWrapper    = document.getElementById('cardWrapper');
+    const flash          = document.getElementById('flash');
+    const expiredOverlay = document.getElementById('expiredOverlay');
+
+    // ── Countdown 48h persistido ──
+    const DURATION = 48 * 60 * 60 * 1000; // 48h em ms
+    const KEY      = 'os1_invite_expiry';
+
+    let expiry = parseInt(localStorage.getItem(KEY) || '0');
+    if (!expiry || expiry < Date.now()) {
+      expiry = Date.now() + DURATION;
+      localStorage.setItem(KEY, expiry);
+    }
+
+    const cdH        = document.getElementById('cdHours');
+    const cdM        = document.getElementById('cdMinutes');
+    const cdS        = document.getElementById('cdSeconds');
+    const cdBar      = document.getElementById('cdBar');
+    const mini       = document.getElementById('miniCountdown');
+    const miniMobile = document.getElementById('miniCountdownMobile');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const remaining = expiry - Date.now();
+
+      if (remaining <= 0) {
+        cdH.textContent = '00'; cdM.textContent = '00'; cdS.textContent = '00';
+        cdBar.style.width = '0%';
+        mini.textContent  = 'expirado';
+        expiredOverlay.classList.add('show');
+        openBtn.disabled = true;
+        return;
+      }
+
+      const totalS = Math.floor(remaining / 1000);
+      const h = Math.floor(totalS / 3600);
+      const m = Math.floor((totalS % 3600) / 60);
+      const s = totalS % 60;
+
+      cdH.textContent = pad(h);
+      cdM.textContent = pad(m);
+      cdS.textContent = pad(s);
+
+      const pct = (remaining / DURATION) * 100;
+      cdBar.style.width = pct + '%';
+
+      // Mini na tela inicial
+      const miniVal = h > 0 ? h + 'h ' + pad(m) + 'min' : m > 0 ? m + 'min ' + pad(s) + 's' : s + 's';
+      mini.textContent = miniVal;
+      miniMobile.textContent = miniVal;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    // ── Mobile guard ──
+    const isMobile = window.innerWidth <= 900 || navigator.maxTouchPoints > 1;
+    if (isMobile) openBtn.disabled = true;
+
+    // ── Transições ──
+    function openCard() {
+      if (isMobile) return;
+      flash.classList.add('fire');
+      setTimeout(() => flash.classList.remove('fire'), 110);
+      inviteWrapper.classList.add('hidden');
+      setTimeout(() => {
+        cardWrapper.classList.add('visible');
+        closeBtn.classList.add('visible');
+      }, 70);
+    }
+
+    function closeCard() {
+      cardWrapper.classList.remove('visible');
+      closeBtn.classList.remove('visible');
+      setTimeout(() => inviteWrapper.classList.remove('hidden'), 420);
+    }
+
+    // ── Estados do footer ──
+    const stateBtn     = document.getElementById('stateBtn');
+    const stateEmail   = document.getElementById('stateEmail');
+    const stateConfirm = document.getElementById('stateConfirm');
+    const accessBtn    = document.getElementById('accessBtn');
+    const emailInput   = document.getElementById('emailInput');
+    const emailSubmit  = document.getElementById('emailSubmit');
+
+    function showState(active) {
+      [stateBtn, stateEmail, stateConfirm].forEach(s => {
+        if (s === active) s.classList.remove('hidden');
+        else s.classList.add('hidden');
+      });
+    }
+
+    accessBtn.addEventListener('click', () => {
+      showState(stateEmail);
+      setTimeout(() => emailInput.focus(), 50);
+    });
+
+    function submitEmail() {
+      const val = emailInput.value.trim();
+      if (!val || !val.includes('@')) {
+        emailInput.style.borderColor = 'rgba(255,100,100,0.4)';
+        setTimeout(() => emailInput.style.borderColor = '', 1200);
+        return;
+      }
+      showState(stateConfirm);
+    }
+
+    emailSubmit.addEventListener('click', submitEmail);
+    emailInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitEmail(); });
+
+    // Reset ao fechar o card
+    function resetFooter() { showState(stateBtn); emailInput.value = ''; }
+
+    openBtn.addEventListener('click', openCard);
+    closeBtn.addEventListener('click', () => { closeCard(); setTimeout(resetFooter, 450); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && cardWrapper.classList.contains('visible')) {
+        closeCard();
+        setTimeout(resetFooter, 450);
+      }
+    });
+  </script>
+</body>
+</html>
