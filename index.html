@@ -58,16 +58,31 @@
     .invite-wrapper {
       display: flex; flex-direction: column;
       align-items: center;
-      transition: opacity 0.38s ease, transform 0.38s ease, filter 0.38s ease;
     }
     .invite-wrapper.hidden {
       opacity: 0;
-      transform: scale(0.93) translateY(6px);
-      filter: blur(5px);
       pointer-events: none;
     }
 
-    /* Grupo superior — eyebrow + logo + tagline */
+    /* ── Fechamento: botão emerge do pill, conteúdo segue ── */
+    .pill-ghost {
+      position: fixed;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.045);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.09);
+      pointer-events: none;
+      z-index: 10;
+      transition:
+        top    0.38s cubic-bezier(0.4, 0, 0.2, 1),
+        left   0.38s cubic-bezier(0.4, 0, 0.2, 1),
+        width  0.38s cubic-bezier(0.4, 0, 0.2, 1),
+        height 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.22s ease;
+    }
+
+/* Grupo superior — eyebrow + logo + tagline */
     .hero-top {
       display: flex; flex-direction: column;
       align-items: center; gap: clamp(8px, 1.4vh, 14px);
@@ -79,7 +94,6 @@
       font-size: 9px; font-weight: 600;
       letter-spacing: 0.32em; color: var(--muted);
       text-transform: uppercase;
-      animation: fadeUp 0.7s ease-out 0.25s both;
     }
     .eyebrow-bar {
       display: block; width: 28px; height: 1px;
@@ -98,7 +112,7 @@
       background: linear-gradient(180deg, #ffffff 0%, #888888 55%, #333333 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
-      animation: fadeUp 0.7s ease-out 0.05s both, logo-breathe 9s ease-in-out 2s infinite;
+      animation: logo-breathe 9s ease-in-out infinite;
       user-select: none;
     }
 
@@ -106,7 +120,6 @@
       font-size: 10px; font-weight: 400;
       letter-spacing: 0.22em; color: #3a3a3a;
       text-transform: uppercase;
-      animation: fadeUp 0.7s ease-out 0.38s both;
     }
 
     /* Separador vertical */
@@ -114,7 +127,6 @@
       width: 1px; height: clamp(12px, 1.8vh, 20px);
       background: linear-gradient(180deg, var(--dim) 0%, transparent 100%);
       margin-bottom: clamp(8px, 1.2vh, 14px);
-      animation: fadeIn 1s ease-out 0.5s both;
     }
 
     /* Grupo inferior — botão + hints */
@@ -139,7 +151,6 @@
       letter-spacing: 0.12em;
       cursor: pointer;
       transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.22s ease;
-      animation: fadeUp 0.7s ease-out 0.55s both;
       overflow: hidden;
     }
     /* Highlight de topo (reflexo glass) */
@@ -174,7 +185,6 @@
     .invite-hint {
       font-size: 10px; color: #2e2e2e;
       letter-spacing: 0.08em;
-      animation: fadeUp 0.7s ease-out 0.7s both;
     }
 
     /* ── CARD FULLSCREEN ── */
@@ -193,12 +203,16 @@
       opacity: 0;
       transition:
         clip-path 0.6s cubic-bezier(0.4, 0, 0.1, 1),
-        opacity   0.12s ease;
+        opacity   0.15s ease 0.45s;
     }
     .card-wrapper.visible .invite-card {
       clip-path: inset(0% 0% 0% 0% round 0px);
       opacity: 1;
+      transition:
+        clip-path 0.6s cubic-bezier(0.4, 0, 0.1, 1),
+        opacity   0.12s ease;
     }
+
 
     /* Coluna esquerda */
     .card-left {
@@ -333,7 +347,6 @@
       border-radius: 999px;
       font-size: 10px; color: #3a3a3a;
       letter-spacing: 0.07em;
-      animation: fadeUp 0.7s ease-out 0.85s both;
     }
     .countdown-mini-dot {
       width: 4px; height: 4px; border-radius: 50%;
@@ -547,10 +560,42 @@
       to { transform: rotate(360deg); }
     }
 
+    /* ── DESKTOP ONLY ── */
+    #particles-canvas { display: none; }
+
+    .lamp {
+      position: fixed;
+      top: -60%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140vw;
+      height: 140vw;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at 50% 18%,
+        rgba(255,255,255,0.07) 0%,
+        rgba(255,255,255,0.032) 22%,
+        rgba(255,255,255,0.008) 50%,
+        transparent 72%
+      );
+      pointer-events: none;
+      z-index: 0;
+      animation: lamp-breathe 7s ease-in-out infinite;
+    }
+    @keyframes lamp-breathe {
+      0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+      50%       { opacity: 1;    transform: translateX(-50%) scale(1.06); }
+    }
+    @media (max-width: 900px) {
+      .lamp { display: none; }
+    }
+
+    /* ── MOBILE + TABLET (≤ 900px) — TRAVADO, NÃO EDITAR ── */
     @media (max-width: 900px) {
       .hero-bottom { display: none; }
       .mobile-loader { display: flex; }
     }
+    /* ── FIM ZONA TRAVADA ── */
 
     /* Animations */
     @keyframes fadeUp {
@@ -585,6 +630,8 @@
 </head>
 <body>
 
+  <canvas id="particles-canvas"></canvas>
+  <div class="lamp"></div>
   <div class="flash" id="flash"></div>
   <div class="ambient-glow"></div>
 
@@ -778,6 +825,7 @@
   </button>
 
   <script>
+
     const openBtn        = document.getElementById('openBtn');
     const closeBtn       = document.getElementById('closeBtn');
     const inviteWrapper  = document.getElementById('inviteWrapper');
@@ -854,9 +902,45 @@
     }
 
     function closeCard() {
+      flash.classList.add('fire');
+      setTimeout(() => flash.classList.remove('fire'), 110);
       cardWrapper.classList.remove('visible');
       closeBtn.classList.remove('visible');
-      setTimeout(() => inviteWrapper.classList.remove('hidden'), 420);
+
+      setTimeout(() => {
+        // mostra tela sem o botão
+        inviteWrapper.classList.remove('hidden');
+        openBtn.style.opacity = '0';
+        openBtn.style.pointerEvents = 'none';
+
+        // pill fantasma começa no centro da tela (onde o card colapsou)
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const pillW = vw * 0.20, pillH = vh * 0.04;
+        const ghost = document.createElement('div');
+        ghost.className = 'pill-ghost';
+        ghost.style.left   = (vw * 0.40) + 'px';
+        ghost.style.top    = (vh * 0.48) + 'px';
+        ghost.style.width  = pillW + 'px';
+        ghost.style.height = pillH + 'px';
+        ghost.style.opacity = '1';
+        document.body.appendChild(ghost);
+
+        // anima até a posição real do botão
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const r = openBtn.getBoundingClientRect();
+          ghost.style.left   = r.left + 'px';
+          ghost.style.top    = r.top  + 'px';
+          ghost.style.width  = r.width  + 'px';
+          ghost.style.height = r.height + 'px';
+
+          setTimeout(() => {
+            openBtn.style.opacity = '1';
+            openBtn.style.pointerEvents = '';
+            ghost.style.opacity = '0';
+            setTimeout(() => ghost.remove(), 250);
+          }, 400);
+        }));
+      }, 430);
     }
 
     // ── Estados do footer ──
