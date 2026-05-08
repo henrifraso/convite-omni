@@ -666,11 +666,11 @@
       <!-- Grupo inferior -->
       <div class="hero-bottom">
         <button class="invite-btn" id="openBtn" aria-label="Abrir convite">
-          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="btn-icon" id="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="3"/>
             <polyline points="2,7 12,14 22,7"/>
           </svg>
-          ABRIR CONVITE
+          <span class="invite-btn-label" id="btnLabel">ABRIR CONVITE</span>
         </button>
         <div class="invite-hint">acesso individual · não transferível</div>
         <div class="countdown-mini">
@@ -852,6 +852,18 @@
 
     function pad(n) { return String(n).padStart(2, '0'); }
 
+    const btnLabel = document.getElementById('btnLabel');
+    const btnIcon  = document.getElementById('btnIcon');
+    let cardOpened = false; // reseta em qualquer refresh
+
+    function formatCountdown(remaining) {
+      const totalS = Math.floor(remaining / 1000);
+      const h = Math.floor(totalS / 3600);
+      const m = Math.floor((totalS % 3600) / 60);
+      const s = totalS % 60;
+      return { h, m, s };
+    }
+
     function tick() {
       const remaining = expiry - Date.now();
 
@@ -859,15 +871,14 @@
         cdH.textContent = '00'; cdM.textContent = '00'; cdS.textContent = '00';
         cdBar.style.width = '0%';
         mini.textContent  = 'expirado';
+        miniMobile.textContent = 'expirado';
+        if (cardOpened) btnLabel.textContent = 'EXPIRADO';
         expiredOverlay.classList.add('show');
         openBtn.disabled = true;
         return;
       }
 
-      const totalS = Math.floor(remaining / 1000);
-      const h = Math.floor(totalS / 3600);
-      const m = Math.floor((totalS % 3600) / 60);
-      const s = totalS % 60;
+      const { h, m, s } = formatCountdown(remaining);
 
       cdH.textContent = pad(h);
       cdM.textContent = pad(m);
@@ -876,10 +887,15 @@
       const pct = (remaining / DURATION) * 100;
       cdBar.style.width = pct + '%';
 
-      // Mini na tela inicial
       const miniVal = h > 0 ? h + 'h ' + pad(m) + 'min' : m > 0 ? m + 'min ' + pad(s) + 's' : s + 's';
       mini.textContent = miniVal;
       miniMobile.textContent = miniVal;
+
+      // botão vira countdown após abrir o card pela primeira vez
+      if (cardOpened) {
+        btnLabel.textContent = miniVal;
+        btnIcon.style.display = 'none';
+      }
     }
 
     tick();
@@ -892,6 +908,9 @@
     // ── Transições ──
     function openCard() {
       if (isMobile) return;
+      cardOpened = true;
+      btnLabel.textContent = 'ABRIR CONVITE';
+      btnIcon.style.display = '';
       flash.classList.add('fire');
       setTimeout(() => flash.classList.remove('fire'), 110);
       inviteWrapper.classList.add('hidden');
@@ -935,7 +954,7 @@
 
           setTimeout(() => {
             openBtn.style.opacity = '1';
-            openBtn.style.pointerEvents = '';
+            openBtn.style.pointerEvents = 'none';
             ghost.style.opacity = '0';
             setTimeout(() => ghost.remove(), 250);
           }, 400);
