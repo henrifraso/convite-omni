@@ -977,10 +977,8 @@
       });
     }
 
-    accessBtn.addEventListener('click', () => {
-      showState(stateEmail);
-      setTimeout(() => emailInput.focus(), 50);
-    });
+    // accessBtn desabilitado — acesso somente via os1.space
+    accessBtn.addEventListener('click', () => { return; });
 
     function submitEmail() {
       const val = emailInput.value.trim();
